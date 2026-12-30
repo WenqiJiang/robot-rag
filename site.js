@@ -72,8 +72,10 @@
   }
 
   /* ---- 4. clips: fetched only when they come near the screen ---- */
-  function clip(task, layout, setting) { return "assets/video/" + task + "_" + setting + "_" + layout + ".mp4"; }
-  function poster(task, layout, setting) { return "assets/poster/" + task + "_" + setting + "_" + layout + ".jpg"; }
+  /* Where the media are. Another host of this page sets PAPER.media (robodb.app keeps them in one flat folder). */
+  var MEDIA = P.media || { video: "assets/video/", poster: "assets/poster/", demo: "assets/img/demos/" };
+  function clip(task, layout, setting) { return MEDIA.video + task + "_" + setting + "_" + layout + ".mp4"; }
+  function poster(task, layout, setting) { return MEDIA.poster + task + "_" + setting + "_" + layout + ".jpg"; }
   var lazy = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) { load(e.target); lazy.unobserve(e.target); }
@@ -165,7 +167,7 @@
       if (T.scores) {                                   /* card: progress score on each layout */
         cols = [["Context setting"]];
         for (l = 1; l <= P.setup.layouts; l++) { cols.push(["L" + l, "lay"]); }
-        cols.push(["Success", "num"]);
+        cols.push(["Success", "rnum"]);
         P.clips[task].forEach(function (s) {
           var tr = el("tr", s === "robodb" ? "robodb" : null); rowHead(tr, s);
           T.scores[s].forEach(function (score, k) {
@@ -175,14 +177,14 @@
             cell.addEventListener("click", function () { pick(state.task, +this.dataset.l); });
             tr.appendChild(td);
           });
-          tr.appendChild(el("td", "num", T.success[s] + "%"));
+          tr.appendChild(el("td", "rnum", T.success[s] + "%"));
           body.appendChild(tr);
         });
         tableNote.textContent = "Progress score on each layout, where 100 means that the card is on the plate, and the share of successful layouts. Click a score to watch its layout.";
       } else if (T.calls) {                             /* pen: model calls of each run */
         cols = [["Context setting"]];
         for (l = 1; l <= P.setup.layouts; l++) { cols.push(["L" + l, "lay"]); }
-        cols.push(["Success", "num"]);
+        cols.push(["Success", "rnum"]);
         var tr = el("tr"); rowHead(tr, "none");
         T.calls.forEach(function (n, k) {
           var td = layoutCell(String(n), true), cell = td.firstChild;
@@ -191,16 +193,16 @@
           cell.addEventListener("click", function () { pick(state.task, +this.dataset.l); });
           tr.appendChild(td);
         });
-        tr.appendChild(el("td", "num", T.success.none + "%"));
+        tr.appendChild(el("td", "rnum", T.success.none + "%"));
         body.appendChild(tr);
         tableNote.textContent = "Model calls of the run on each layout. The agent succeeded in all five.";
       } else {                                          /* towel, cup, key tag: Figure 2 */
-        cols = [["Context setting"], ["Success", "num"], ["Mean progress score", "num"], ["Optimal plan first", "num"]];
+        cols = [["Context setting"], ["Success", "rnum"], ["Mean progress score", "rnum"], ["Optimal plan first", "rnum"]];
         P.clips[task].forEach(function (s) {
           var tr = el("tr", s === "robodb" ? "robodb" : null); rowHead(tr, s);
-          tr.appendChild(el("td", "num", T.success[s] + "%"));
-          tr.appendChild(el("td", "num", String(T.progress[s])));
-          tr.appendChild(el("td", "num", T.plan[s] + "%"));
+          tr.appendChild(el("td", "rnum", T.success[s] + "%"));
+          tr.appendChild(el("td", "rnum", String(T.progress[s])));
+          tr.appendChild(el("td", "rnum", T.plan[s] + "%"));
           body.appendChild(tr);
         });
         tableNote.textContent = "Over the five layouts of this task, one run per layout and context setting. Optimal plan first: cases in which the optimal plan is the first plan in the agent's notes.";
@@ -248,7 +250,7 @@
           }
           dcap.appendChild(src); dfig.appendChild(dcap);
           var img = el("img"); img.loading = "lazy"; img.width = 1929; img.height = 363;
-          img.src = "assets/img/demos/" + key + ".jpg";
+          img.src = MEDIA.demo + key + ".jpg";
           img.alt = "Frames of the demonstration";
           var strip = el("div", "strip"); strip.tabIndex = 0; strip.appendChild(img);
           dfig.appendChild(strip); demos.appendChild(dfig);

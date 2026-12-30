@@ -16,6 +16,7 @@
 </head>
 <body>
 
+<!-- shell:header (robodb.app puts its own header here) -->
 <header class="topbar">
   <a class="wordmark" href="#top" aria-label="RoboDB: top of the page"><svg class="rd-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="rd-mark-body" d="M16 3.2 27 9.1v13.3L16 28.8 5 22.4V9.1z"/><path class="rd-mark-lid" d="M5 9.1 16 15l11-5.9M16 15v13.8"/><circle class="rd-mark-eye" cx="11.2" cy="17.4" r="1.55"/><circle class="rd-mark-eye" cx="20.8" cy="17.4" r="1.55"/></svg><span>RoboDB</span></a>
   <nav class="topnav" aria-label="Sections">
@@ -27,6 +28,7 @@
     <a href="#citation">Citation</a>
   </nav>
 </header>
+<!-- /shell:header -->
 
 <main>
 
@@ -38,7 +40,7 @@
   <p class="buttons">
     <a class="btn" id="paper-link" aria-disabled="true">Paper <small>arXiv, coming soon</small></a>
     <a class="btn" id="github-link" aria-disabled="true">GitHub <small>coming soon</small></a>
-    <a class="btn primary" href="https://robodb.app" rel="noopener">Retrieval service <small>robodb.app</small></a>
+    <a class="btn primary" id="service-link" href="https://robodb.app" rel="noopener">Retrieval service <small>robodb.app</small></a>
     <a class="btn" href="#citation">BibTeX</a>
   </p>
 </section>
@@ -50,7 +52,7 @@
 </section>
 
 <!-- ======================================================= one task, without and with a retrieved demonstration -->
-<section class="wrap lead" aria-label="One task, without and with a retrieved demonstration">
+<section class="wrap teaser" aria-label="One task, without and with a retrieved demonstration">
   <div class="pair" id="hero-pair">
     <figure class="run">
       <figcaption><b>No demonstration</b></figcaption>
@@ -131,7 +133,7 @@
       <p>Take the cup as an example, for which the optimal plan is to pour. The top <span data-v="setup.K">10</span> results hold at least one demonstration of pouring in <span data-v="scale.cup.found.p1">10</span>% of the subsets with 1% of the datasets, in <span data-v="scale.cup.found.p10">30</span>% with 10%, and always with the full database. The share of the top 10 results that are such demonstrations grows from <span data-v="scale.cup.share.p1">2</span>% to <span data-v="scale.cup.share.p10">6</span>% to <span data-v="scale.cup.share.p100">50</span>%, so the agent has more of them to select from. The towel and the key tag follow the same trend: over the three tasks, the share in panel (a) averages <span data-v="scale.mean.found.p1">23</span>%, <span data-v="scale.mean.found.p10">50</span>% and <span data-v="scale.mean.found.p100">100</span>%. In contrast, the first result alone is never a demonstration of pouring, which is why the agent selects among <i>K</i> = 10 results.</p>
     </div>
     <figure class="fig card">
-      <img class="plain" src="assets/fig/db_scale.svg" width="238" height="134" loading="lazy" alt="Bar charts of database size against retrieval, for K = 1 and K = 10 and the tasks towel, cup and key tag. Top row: how often the top K results hold at least one demonstration of the optimal plan. Bottom row: what share of the top K results they are. Both grow from 1% to 10% to 100% of the datasets.">
+      <img class="figimg" src="assets/fig/db_scale.svg" width="238" height="134" loading="lazy" alt="Bar charts of database size against retrieval, for K = 1 and K = 10 and the tasks towel, cup and key tag. Top row: how often the top K results hold at least one demonstration of the optimal plan. Bottom row: what share of the top K results they are. Both grow from 1% to 10% to 100% of the datasets.">
       <figcaption>The relationship between database size and the chance of retrieving demonstrations of the optimal plan: how often the top <i>K</i> results hold at least one (a), and what share of the top <i>K</i> results they are (b). A result counts by its instruction text alone.</figcaption>
     </figure>
   </article>
@@ -267,7 +269,7 @@
           <div class="plan with"><p class="label">Plan with the RoboDB demonstration</p><p>“Deliberately create the demonstration's starting condition”: move the tag to the near edge of the pad “until enough of it projects beyond the supporting edge to admit the lower finger”.</p></div>
         </div>
         <p>With the retrieved demonstration, the agent plans to bring the tag to the edge of the pad, in <span data-v="tasks.tag.plan.robodb">40</span>% of the cases as the first plan and in the other <span data-v="tasks.tag.planAsFallback.robodb">60</span>% after one direct pinch from above. The agent succeeds in <span data-v="tasks.tag.success.robodb">40</span>% of the layouts, against <span data-v="tasks.tag.success.none">20</span>% without the demonstration.</p>
-        <p class="notice"><b>Two things to know.</b> This plan depends on a general instruction in the prompt: if a direct attempt fails, first bring the object into the state in which the demonstration starts (<a href="#finding-prompt">Takeaway 4</a>). And for the key tag, we chose the RoboDB demonstration among the retrieved episodes.</p>
+        <p class="careful"><b>Two things to know.</b> This plan depends on a general instruction in the prompt: if a direct attempt fails, first bring the object into the state in which the demonstration starts (<a href="#finding-prompt">Takeaway 4</a>). And for the key tag, we chose the RoboDB demonstration among the retrieved episodes.</p>
       </div>
       <figure class="scene">
         <div class="marked"><img src="assets/img/cases/tag_scene.jpg" width="320" height="240" loading="lazy" alt="The key tag on the mouse pad at the start, seen from the top camera">
@@ -424,10 +426,12 @@
 
 </main>
 
+<!-- shell:footer (robodb.app puts its own footer here) -->
 <footer class="foot">
   <nav aria-label="More"><a href="https://robodb.app" rel="noopener">robodb.app</a><a href="#abstract">Abstract</a><a href="#findings">Findings</a><a href="#runs">All runs</a><a href="#citation">Citation</a></nav>
   <p>National University of Singapore · RoboDB</p>
 </footer>
+<!-- /shell:footer -->
 
 <script src="data.js"></script>
 <script src="site.js"></script>

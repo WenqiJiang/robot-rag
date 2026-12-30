@@ -93,8 +93,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .abstract{margin-top:44px}
 .abstract h2{margin:0 0 10px;font-size:20px;text-align:center;letter-spacing:-.02em}
 .abstract p{max-width:800px;margin:0 auto;font-size:16px;line-height:1.65;color:var(--ink-2)}
-.lead{padding-top:36px}
-.lead .small.center{max-width:800px;margin-top:12px}
+.teaser{padding-top:36px}
+.teaser .small.center{max-width:800px;margin-top:12px}
 
 /* ---- 6 sections ---------------------------------------------------------------------------- */
 .block{margin-top:72px}
@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prose p,.case-text p{color:var(--ink-2)}
 
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 0;padding:0}
-.steps li{padding:16px 18px;border-radius:var(--r-l);background:var(--paper)}
+.steps li{margin:0;padding:16px 18px;border-radius:var(--r-l);background:var(--paper)}
 .steps li.offline{grid-column:1/-1}
 .steps b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;letter-spacing:-.01em}
 .steps .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--step);color:#fff;font-size:12px;font-weight:700}
@@ -113,7 +113,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fig{margin:0}
 .fig.card{padding:16px;border:1px solid var(--line);border-radius:var(--r-l);background:#fff}
 .fig figcaption{margin-top:12px;font-size:13px;line-height:1.5;color:var(--muted)}
-.fig img.plain,.scrollx-inner img{display:block;width:100%;height:auto}
+.fig img.figimg,.scrollx-inner img{display:block;width:100%;height:auto}
 #method .fig{margin-top:22px}
 .scrollx{overflow-x:auto}
 .hint{display:none}
@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---- 8 findings ---------------------------------------------------------------------------- */
 .settings{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:0}
-.settings li{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-l);font-size:14px;line-height:1.5;color:var(--ink-2)}
+.settings li{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-l);font-size:14px;line-height:1.5;color:var(--ink-2)}
 .settings li.robodb{border-color:var(--ink);box-shadow:0 0 0 3px var(--sun-soft)}
 .settings b{display:flex;align-items:center;gap:8px;margin-bottom:3px;font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
 .finding{margin-top:34px;padding-top:30px;border-top:1px solid var(--line)}
@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .finding.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:40px;align-items:start}
 .finding.split>.fig{margin-top:6px;position:sticky;top:84px}
 .ptable{width:100%;border-collapse:collapse;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
-.ptable th,.ptable td{padding:6px 0 6px 8px;border-bottom:1px solid var(--line);font-weight:400;white-space:nowrap}
+.ptable th,.ptable td{padding:6px 0 6px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:400;color:var(--ink-2);white-space:nowrap;vertical-align:middle}
 .ptable thead th{font-size:12px;font-weight:550;color:var(--muted)}
 .ptable thead tr:first-child th{color:var(--ink);font-weight:650;text-align:center;border-bottom:0;padding-bottom:0}
 .ptable th.ins{text-align:left;padding-left:0;color:var(--ink-2)}
@@ -165,9 +165,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .plan.with{border-color:var(--ink);box-shadow:0 0 0 3px var(--sun-soft)}
 .plan p{margin:0;font-size:14px;line-height:1.5}
 .label,.plan p.label{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
-.notice{padding:11px 14px;border-radius:var(--r);background:var(--amber-soft);font-size:14px;line-height:1.5}
-.case-text p.notice{color:var(--amber-ink)}
-.notice b{font-weight:650}
+.careful{padding:11px 14px;border:0;border-radius:var(--r);background:var(--amber-soft);font-size:14px;line-height:1.5}
+.case-text p.careful{color:var(--amber-ink)}
+.careful b{font-weight:650}
 .scene{margin:0}
 .scene img{display:block;width:100%;border-radius:var(--r)}
 .scene figcaption{margin-top:8px;font-size:13px;line-height:1.5;color:var(--muted)}
@@ -207,9 +207,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ex-head .task{margin:0 0 4px}
 .task-notes p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .rtable{width:100%;max-width:720px;min-width:400px;border-collapse:collapse;text-align:left;font-size:14px}
-.rtable th,.rtable td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);font-weight:400}
+.rtable th,.rtable td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:400;color:var(--ink);vertical-align:middle}
 .rtable thead th{font-size:12px;font-weight:550;color:var(--muted);white-space:nowrap}
-.rtable .num{text-align:right;font-variant-numeric:tabular-nums}
+.rtable .rnum{text-align:right;font-variant-numeric:tabular-nums}
 .rtable tbody th{white-space:nowrap}
 .rtable .short{display:none}
 .rtable tr.robodb th,.rtable tr.robodb td{font-weight:650}
