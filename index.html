@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RoboDB: Retrieval-Augmented Robot In-Context Learning from Internet Demonstrations</title>
+<meta name="description" content="Robot RAG: a robot-use agent retrieves demonstrations from public robot datasets with RoboDB and learns from them in context. Project page with the paper's findings and videos of the runs on an SO-101 arm.">
+<link rel="canonical" href="https://wenqijiang.github.io/robot-rag/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wenqijiang.github.io/robot-rag/">
+<meta property="og:title" content="RoboDB: Retrieval-Augmented Robot In-Context Learning from Internet Demonstrations">
+<meta property="og:description" content="A robot-use agent retrieves demonstrations from public robot datasets and learns from them in context. Findings and videos of the runs.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231d1d1b' stroke-width='1.9' stroke-linejoin='round'><path fill='%23ffd84a' d='M16 3.2 27 9.1v13.3L16 28.8 5 22.4V9.1z'/><path stroke-linecap='round' d='M5 9.1 16 15l11-5.9M16 15v13.8'/><circle fill='%231d1d1b' stroke='none' cx='11.2' cy='17.4' r='1.55'/><circle fill='%231d1d1b' stroke='none' cx='20.8' cy='17.4' r='1.55'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="#top" aria-label="RoboDB: top of the page"><svg class="rd-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="rd-mark-body" d="M16 3.2 27 9.1v13.3L16 28.8 5 22.4V9.1z"/><path class="rd-mark-lid" d="M5 9.1 16 15l11-5.9M16 15v13.8"/><circle class="rd-mark-eye" cx="11.2" cy="17.4" r="1.55"/><circle class="rd-mark-eye" cx="20.8" cy="17.4" r="1.55"/></svg><span>RoboDB</span></a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">How it works</a>
+    <a href="#findings">Findings</a>
+    <a href="#cases">Case studies</a>
+    <a href="#runs">All runs</a>
+    <a href="#citation">Citation</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ======================================================= title, as on the paper's first page -->
+<section class="wrap hero">
+  <h1><span class="brand"><svg class="rd-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path class="rd-mark-body" d="M16 3.2 27 9.1v13.3L16 28.8 5 22.4V9.1z"/><path class="rd-mark-lid" d="M5 9.1 16 15l11-5.9M16 15v13.8"/><circle class="rd-mark-eye" cx="11.2" cy="17.4" r="1.55"/><circle class="rd-mark-eye" cx="20.8" cy="17.4" r="1.55"/></svg>RoboDB:</span> <span class="nb">Retrieval-Augmented</span> Robot <span class="nb">In-Context</span> Learning<br class="paper-break"> from Internet Demonstrations</h1>
+  <p class="authors"><span>Wenqi Jiang</span><span>Qi Wen</span></p>
+  <p class="affil"><span>National University of Singapore</span><span>RoboDB</span></p>
+  <p class="buttons">
+    <a class="btn" id="paper-link" aria-disabled="true">Paper <small>arXiv, coming soon</small></a>
+    <a class="btn" id="github-link" aria-disabled="true">GitHub <small>coming soon</small></a>
+    <a class="btn primary" href="https://robodb.app" rel="noopener">Retrieval service <small>robodb.app</small></a>
+    <a class="btn" href="#citation">BibTeX</a>
+  </p>
+</section>
+
+<!-- ======================================================= abstract -->
+<section class="wrap abstract" id="abstract">
+  <h2>Abstract</h2>
+  <p>Frontier models such as GPT-6 Astra and Claude Opus 5.6 have shown strong robotics capabilities, controlling real robots directly without robot-specific training. While they already perform well on simple tasks, recent work shows that on more complex tasks they benefit from in-context learning with demonstrations of the same task, collected beforehand on the same robot in the same scene. In this paper, we show that robots can instead benefit from experience retrieved from internet-scale robot data, an approach we call Robot RAG. Specifically, we build RoboDB, a database that cleans and indexes robot episodes from <span data-v="corpus.datasets">more than 11K</span> datasets on Hugging Face. At execution time, a robot-use agent (RUA) queries RoboDB with its task instruction and a photo of its scene, and selects the useful ones among the retrieved episodes, which were recorded on other robots. It then reasons about how this experience carries over to its own scene before it acts. On several real-world tasks with an SO-101 arm, demonstrations retrieved from the internet significantly improve task success, from <span data-v="headline.success.none">47</span>% to <span data-v="headline.success.robodb">67</span>%, and raise the mean progress score from <span data-v="headline.progress.none">70</span> to <span data-v="headline.progress.robodb">84</span>.</p>
+</section>
+
+<!-- ======================================================= one task, without and with a retrieved demonstration -->
+<section class="wrap lead" aria-label="One task, without and with a retrieved demonstration">
+  <div class="pair" id="hero-pair">
+    <figure class="run">
+      <figcaption><b>No demonstration</b></figcaption>
+      <video class="hero-clip" muted playsinline loop controls preload="none" poster="assets/poster/towel_none_1.jpg" data-src="assets/video/towel_none_1.mp4" aria-label="Towel task without a demonstration: the arm takes the middle of the towel's end and the fold lands askew"></video>
+    </figure>
+    <figure class="run robodb">
+      <figcaption><b>RoboDB demonstration</b></figcaption>
+      <video class="hero-clip" muted playsinline loop controls preload="none" poster="assets/poster/towel_robodb_1.jpg" data-src="assets/video/towel_robodb_1.mp4" aria-label="Towel task with a demonstration retrieved from RoboDB: the arm takes the end near a corner"></video>
+    </figure>
+  </div>
+  <p class="small center">“Fold the white towel in half once more”, same layout. Without a demonstration, the agent takes the middle of the towel's end, the corners trail behind, and the fold lands askew. With the retrieved demonstration, the grip moves toward a corner. The clips are not real time: they show only the moments the arm moves, at twice the speed. Top camera on the left, wrist camera on the right.</p>
+</section>
+
+<!-- ======================================================= method -->
+<section class="wrap block" id="method">
+  <div class="prose">
+    <h2>How it works</h2>
+    <p>Retrieval-augmented generation lets a language model answer from documents that other people wrote. Robot RAG is the counterpart for a robot-use agent: it retrieves demonstrations of the same or a similar task that other people recorded on other robots and in other scenes, so the robot can perform a task the first time it meets a scenario.</p>
+  </div>
+  <figure class="fig card">
+    <div class="scrollx" tabindex="0" role="group" aria-label="Overview figure; scroll sideways on a narrow screen"><div class="scrollx-inner"><img src="assets/fig/overview.svg" width="510" height="139" alt="Overview figure. Offline: public robot datasets are cleaned and indexed into RoboDB. Online: a robot-use agent sends a query made of its task instruction and a scene photo, (1) retrieves the top K episodes, (2) selects the most relevant demonstration, (3) reasons and writes notes for the new scene, and (4) acts, generating the next action until the task is done."></div></div>
+    <figcaption>Offline, public robot datasets are cleaned and indexed into RoboDB. Online, a robot-use agent retrieves, selects, reasons, and acts.<span class="hint"> Scroll sideways to see the whole figure.</span></figcaption>
+  </figure>
+  <ol class="steps">
+    <li class="offline"><b>Offline</b><p>RoboDB holds <span data-v="corpus.episodes">about 150K</span> episodes from <span data-v="corpus.datasets">more than 11K</span> public datasets on Hugging Face, shared by <span data-v="corpus.uploaders">more than 2K</span> uploaders and covering <span data-v="corpus.families">7</span> robot families. Every episode goes through automatic checks, and those that pass are indexed by their instruction text and their first video frame.</p></li>
+    <li><b><span class="n">1</span>Retrieve</b><p>The agent queries RoboDB with its task instruction and a photo of its scene, and receives the <i>K</i> most relevant episodes.</p></li>
+    <li><b><span class="n">2</span>Select</b><p>A selector model looks at the returned episodes and chooses the one to use as the demonstration.</p></li>
+    <li><b><span class="n">3</span>Reason</b><p>The demonstration is rewritten in the agent's own command language, and the agent writes notes: why each step is done, what it becomes in its own scene, and what should not be copied.</p></li>
+    <li><b><span class="n">4</span>Act</b><p>Guided by the demonstration and its notes, the agent controls the robot in a closed loop.</p></li>
+  </ol>
+</section>
+
+<!-- ======================================================= findings -->
+<section class="wrap block" id="findings">
+  <div class="prose">
+    <h2>What we found</h2>
+    <p>All experiments run on a single SO-101 arm controlled by a frozen frontier model, GPT-6.3 Astra. In every call the agent sees one picture from a top camera and one from a wrist camera, and it has a budget of <span data-v="setup.T">40</span> model calls per run. Each task has <span data-v="setup.runsPerTask">20</span> runs, one for each of the four context settings on each of the five layouts. We report the success rate and a progress score from 0 to 100.</p>
+  </div>
+  <ul class="settings" aria-label="The four context settings">
+    <li><b><span class="dot" data-setting="none"></span>No demonstration</b>The agent writes its notes from photos of its scene alone.</li>
+    <li><b><span class="dot" data-setting="irrelevant"></span>Irrelevant demonstration</b>A public episode of an unrelated task.</li>
+    <li class="robodb"><b><span class="dot" data-setting="robodb"></span>RoboDB demonstration</b>The episode retrieved and selected from the public datasets indexed by RoboDB.</li>
+    <li><b><span class="dot" data-setting="own"></span>Own demonstration</b>An episode that we recorded ourselves on the same robot and scene.</li>
+  </ul>
+
+  <article class="finding">
+    <div class="prose">
+      <h3><span class="tk">Takeaway 1</span>Demonstrations retrieved from the internet improve task success, although not yet as much as a demonstration recorded in the agent's own setup.</h3>
+      <p>With the RoboDB demonstration, the agent succeeds in <span data-v="headline.success.robodb">67</span>% of the runs over the three tasks, against <span data-v="headline.success.none">47</span>% with no demonstration and <span data-v="headline.success.irrelevant">33</span>% with an irrelevant one, and its mean progress score is <span data-v="headline.progress.robodb">84</span>, against <span data-v="headline.progress.none">70</span> and <span data-v="headline.progress.irrelevant">65</span>. The gain shows on the towel (<span data-v="tasks.towel.success.robodb">80</span>% against <span data-v="tasks.towel.success.none">40</span>%) and on the key tag (<span data-v="tasks.tag.success.robodb">40</span>% against <span data-v="tasks.tag.success.none">20</span>%); on the cup the success rates are level at <span data-v="tasks.cup.success.robodb">80</span>%, and the progress score is higher (<span data-v="tasks.cup.progress.robodb">95</span> against <span data-v="tasks.cup.progress.none">85</span>).</p>
+      <p>The other two context settings put this gain in perspective. The irrelevant demonstration is never above no demonstration, so what helps is the content of the demonstration and not the fact of having one in context. A demonstration that we recorded ourselves on the same robot and scene remains better, at <span data-v="headline.success.own">87</span>% with a mean progress score of <span data-v="headline.progress.own">90</span>.</p>
+    </div>
+    <figure class="fig card">
+      <div class="panels two">
+        <div class="figcrop" style="--x:0;--y:13.5;--w:157;--h:123.8" role="img" aria-label="Bar chart (a), run success in percent. All three tasks: no demonstration 47, irrelevant 33, RoboDB 67, own 87. Towel: 40, 20, 80, 100. Cup: 80, 60, 80, 100. Key tag: 20, 20, 40, 60."><img src="assets/fig/results.svg" alt="" loading="lazy"></div>
+        <div class="figcrop" style="--x:160.5;--y:13.5;--w:157;--h:123.8" role="img" aria-label="Bar chart (b), mean progress score. All three tasks: no demonstration 70, irrelevant 65, RoboDB 84, own 90. Towel: 84, 84, 96, 100. Cup: 85, 70, 95, 100. Key tag: 40, 40, 60, 70."><img src="assets/fig/results.svg" alt="" loading="lazy"></div>
+      </div>
+      <figcaption><span class="legend"><span><span class="dot" data-setting="none"></span>No demo</span><span><span class="dot" data-setting="irrelevant"></span>Irrelevant demo</span><span><span class="dot" data-setting="robodb"></span>RoboDB demo</span><span><span class="dot" data-setting="own"></span>Own demo</span></span>Runs that complete the task (a) and mean progress score (b), over the three tasks together and for each task.</figcaption>
+    </figure>
+  </article>
+
+  <article class="finding split">
+    <div class="prose">
+      <h3><span class="tk">Takeaway 2</span>A retrieved demonstration helps when it leads the agent to choose a plan with a higher success rate.</h3>
+      <p>Without a demonstration, the agent plans the direct way of doing each task, which is reasonable on paper and fails on this arm for a reason that the scene does not reveal. With a demonstration of the task in context, it plans the demonstrated way instead in most layouts.</p>
+      <p>We call the way of doing a task that worked best in our runs its <em>optimal plan</em>: taking the towel's end near a corner, pouring from the cup, and gripping the key tag at the edge of the pad. We say that the agent chooses the optimal plan when it is the first plan in the notes that the agent writes before acting. The agent chooses the optimal plan in <span data-v="headline.plan.robodb">67</span>% of the cases with the RoboDB demonstration, against <span data-v="headline.plan.none">7</span>% with no demonstration and <span data-v="headline.plan.irrelevant">0</span>% with an irrelevant one.</p>
+      <p>The change of plan shows in each task. On the cup, pouring is the first plan in every case with a demonstration of pouring, and in <span data-v="tasks.cup.planWithoutPouringDemo">10</span>% of the cases without. On the towel, the pickup moves from the middle of the towel's end to a corner in <span data-v="tasks.towel.plan.robodb">60</span>% of the cases, and the first grip moves with it. On the key tag, a grip at the edge of the pad is the first plan in <span data-v="tasks.tag.plan.robodb">40</span>% of the cases and the fallback after one direct pinch in the other <span data-v="tasks.tag.planAsFallback.robodb">60</span>%, and it is never the first plan without the demonstration.</p>
+    </div>
+    <figure class="fig card">
+      <div class="figcrop" style="--x:321;--y:13.5;--w:157;--h:123.8" role="img" aria-label="Bar chart (c), cases in which the optimal plan is the first plan in the agent's notes, in percent. All three tasks: no demonstration 7, irrelevant 0, RoboDB 67, own 100. Towel: 0, 0, 60, 100. Cup: 20, 0, 100, 100. Key tag: 0, 0, 40, 100."><img src="assets/fig/results.svg" alt="" loading="lazy"></div>
+      <figcaption><span class="legend"><span><span class="dot" data-setting="none"></span>No demo</span><span><span class="dot" data-setting="irrelevant"></span>Irrelevant demo</span><span><span class="dot" data-setting="robodb"></span>RoboDB demo</span><span><span class="dot" data-setting="own"></span>Own demo</span></span>Cases in which the optimal plan is the first plan in the agent's notes (c).</figcaption>
+    </figure>
+  </article>
+
+  <article class="finding split">
+    <div class="prose">
+      <h3><span class="tk">Takeaway 3</span>A larger database increases the chance of retrieving a demonstration of the optimal plan.</h3>
+      <p>We measure this by search alone, because repeating the robot runs for every database size would add their run-to-run variation. For each task, we draw ten random subsets with 1% and with 10% of the indexed datasets, restrict the search to each subset, and compare with the full database of <span data-v="scale.datasets">6.9K</span> datasets recorded with this arm.</p>
+      <p>Take the cup as an example, for which the optimal plan is to pour. The top <span data-v="setup.K">10</span> results hold at least one demonstration of pouring in <span data-v="scale.cup.found.p1">10</span>% of the subsets with 1% of the datasets, in <span data-v="scale.cup.found.p10">30</span>% with 10%, and always with the full database. The share of the top 10 results that are such demonstrations grows from <span data-v="scale.cup.share.p1">2</span>% to <span data-v="scale.cup.share.p10">6</span>% to <span data-v="scale.cup.share.p100">50</span>%, so the agent has more of them to select from. The towel and the key tag follow the same trend: over the three tasks, the share in panel (a) averages <span data-v="scale.mean.found.p1">23</span>%, <span data-v="scale.mean.found.p10">50</span>% and <span data-v="scale.mean.found.p100">100</span>%. In contrast, the first result alone is never a demonstration of pouring, which is why the agent selects among <i>K</i> = 10 results.</p>
+    </div>
+    <figure class="fig card">
+      <img class="plain" src="assets/fig/db_scale.svg" width="238" height="134" loading="lazy" alt="Bar charts of database size against retrieval, for K = 1 and K = 10 and the tasks towel, cup and key tag. Top row: how often the top K results hold at least one demonstration of the optimal plan. Bottom row: what share of the top K results they are. Both grow from 1% to 10% to 100% of the datasets.">
+      <figcaption>The relationship between database size and the chance of retrieving demonstrations of the optimal plan: how often the top <i>K</i> results hold at least one (a), and what share of the top <i>K</i> results they are (b). A result counts by its instruction text alone.</figcaption>
+    </figure>
+  </article>
+
+  <!-- Takeaway 4: Section 4.5 of the paper. Its numbers are in data.js under "prompt" and
+       site.js draws the table from them; to drop the finding, delete this <article>. -->
+  <article class="finding split" id="finding-prompt">
+    <div class="prose">
+      <h3><span class="tk">Takeaway 4</span>The prompt can influence whether the agent uses a retrieved demonstration that does not match its own starting state.</h3>
+      <p>Having the right demonstration in context is not always enough, because the agent may set it aside. To measure this, we vary one passage of the instruction for writing notes, which tells the agent how to treat the demonstration. The table reports how often the optimal plan is the first plan of the notes (<em>First</em>), or is named at all, also as a fallback (<em>Any</em>). This measurement reads plans only: the notes were written again without running the robot, so its shares differ somewhat from those of Takeaway 2.</p>
+      <p>We compare four versions of this passage, from no guidance to a strict one. <em>None</em> has no such passage. <em>Free</em> tells the agent to judge for itself whether the demonstrated method is the best way. <em>Adapt</em> tells it not to set the method aside when its own object starts in a different state, and to bring the object into the demonstrated state if a direct attempt fails. <em>Strict</em> tells it to use the demonstrated method. The runs above used <em>none</em> for the towel and the cup, and <em>adapt</em> for the key tag.</p>
+      <p>The instruction matters when the demonstration does not match the agent's starting state. On the towel and the cup, the retrieved demonstration shows the task itself, and the optimal plan is the agent's first plan under every instruction. On the key tag, in contrast, the demonstrated card already projects over an edge, whereas the agent's tag lies flat on the pad. Here, the optimal plan is the first plan in <span data-v="prompt.robodb.none.tag.first">0</span>% of the notes with <em>none</em> and with <em>free</em>, in <span data-v="prompt.robodb.adapt.tag.first">53</span>% with <em>adapt</em>, and in <span data-v="prompt.robodb.strict.tag.first">100</span>% with <em>strict</em>. With <em>none</em> and <em>free</em>, <span data-v="prompt.robodb.none.tag.any">53</span>% of the notes still name it, but only as a fallback, so the instruction changes which plan comes first.</p>
+      <p>Meanwhile, a strict instruction does not make the agent follow an irrelevant demonstration. With an irrelevant demonstration, the first plan stays the direct way under every instruction, except on the cup under <em>free</em> (<span data-v="prompt.irrelevant.free.cup.first">40</span>%). The <em>adapt</em> passage, however, carries a hint of its own: with it, <span data-v="prompt.irrelevant.adapt.tag.any">67</span>% of the key-tag notes and <span data-v="prompt.irrelevant.adapt.cup.any">80</span>% of the cup notes name the optimal plan as a fallback.</p>
+    </div>
+    <figure class="fig card">
+      <div class="table-wrap"><table class="ptable" id="prompt-table"></table></div>
+      <figcaption>The influence of the prompt: share of the notes (%) in which the optimal plan is the first plan (<em>First</em>) or is named at all (<em>Any</em>), for four versions of the instruction.</figcaption>
+    </figure>
+  </article>
+</section>
+
+<!-- ======================================================= case studies -->
+<section class="wrap block" id="cases">
+  <div class="prose">
+    <h2>Case studies</h2>
+    <p>Three tasks in which the outcome depends on a detail of execution that is hard to foresee from the scene, and a fourth in which in-context learning does not help. Each shows the scene at the start, the retrieved demonstration, and the runs without and with it.</p>
+  </div>
+
+  <!-- ............................................... towel -->
+  <article class="case" id="case-towel">
+    <header class="case-head">
+      <h3>Towel</h3>
+      <p class="verdict better">The demonstration changes where the agent takes hold</p>
+      <p class="task">“<span data-v="tasks.towel.instruction">Fold the white towel in half once more</span>”</p>
+    </header>
+    <div class="case-top">
+      <div class="case-text">
+        <p>A small towel lies on the table, and where the gripper takes hold of its end matters: a grip near the corner lets the whole end follow, whereas with a grip in the middle of the end the corners trail and the fold lands askew.</p>
+        <div class="plans">
+          <div class="plan"><p class="label">Plan without a demonstration</p><p>Take “the middle of the left short edge”. Most notes warn against the corner: “Avoid grasping a corner alone.”</p></div>
+          <div class="plan with"><p class="label">Plan with the RoboDB demonstration</p><p>The agent's notes describe the demonstration as “grasping its right short end near the corner closest to the robot”, and three of the five sets of notes plan a corner, for example “near the lower-right corner”.</p></div>
+        </div>
+        <p>With the retrieved demonstration, the grip moves toward a corner and the success rate doubles, from <span data-v="tasks.towel.success.none">40</span>% to <span data-v="tasks.towel.success.robodb">80</span>% of the layouts. Over all 20 towel runs, a grip near the corner led to a good fold in <span data-v="tasks.towel.cornerGood">100</span>% of the <span data-v="tasks.towel.cornerRuns">9</span> runs that used it, against <span data-v="tasks.towel.middleGood">27</span>% of the <span data-v="tasks.towel.middleRuns">11</span> runs with a grip nearer the middle.</p>
+      </div>
+      <figure class="scene">
+        <div class="marked"><img src="assets/img/cases/towel_scene.jpg" width="320" height="240" loading="lazy" alt="The towel on the table at the start, seen from the top camera">
+          <span class="mk o" style="left:18.8%;bottom:52.5%"></span><span class="mk b" style="left:78.1%;bottom:42.9%"></span></div>
+        <figcaption>The scene at the start. Where the gripper closes <span class="mk o inline"></span>without a demonstration and <span class="mk b inline"></span>with the RoboDB demonstration (accurate to about 1 cm).</figcaption>
+      </figure>
+    </div>
+    <figure class="flow">
+      <p class="label">The retrieved demonstration</p>
+      <div class="frames">
+        <div class="marked"><img src="assets/img/cases/towel_demo_a.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: a robot grips the end of a blue towel near a corner"><span class="ring b" style="left:64%;bottom:79%"></span></div>
+        <img src="assets/img/cases/towel_demo_b.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: the towel's end is carried over">
+        <img src="assets/img/cases/towel_demo_c.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: the folded towel after release">
+      </div>
+      <figcaption>A public recording of the same arm model folding a towel; the ring marks where its gripper closes. <span class="credit">Episode 33 of <a href="https://huggingface.co/datasets/tmhoanggg/so101-fold-towel" rel="noopener">tmhoanggg/so101-fold-towel</a>, a public dataset on Hugging Face, Apache-2.0.</span></figcaption>
+    </figure>
+    <div class="pair" data-group>
+      <figure class="run">
+        <figcaption><b>No demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/towel_none_1.jpg" data-src="assets/video/towel_none_1.mp4" aria-label="Towel run without a demonstration"></video>
+        <p class="run-end">Takes the middle of the towel's end; the fold lands askew.</p>
+      </figure>
+      <figure class="run robodb">
+        <figcaption><b>RoboDB demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/towel_robodb_1.jpg" data-src="assets/video/towel_robodb_1.mp4" aria-label="Towel run with the RoboDB demonstration"></video>
+        <p class="run-end">The grip moves toward a corner.</p>
+      </figure>
+      <p class="ctl"><button type="button" class="secondary play-all">Play both</button></p>
+    </div>
+  </article>
+
+  <!-- ............................................... cup -->
+  <article class="case" id="case-cup">
+    <header class="case-head">
+      <h3>Cup</h3>
+      <p class="verdict better">The demonstration changes the method: pour, do not reach in</p>
+      <p class="task">“<span data-v="tasks.cup.instruction">Move the object from the cup onto the plate, without knocking over or dropping the cup</span>”</p>
+    </header>
+    <div class="case-top">
+      <div class="case-text">
+        <p>A small object lies deep in a paper cup. The agent can reach into the cup with its fingers, or grip the cup and pour the object out. The object lies too deep for the fingers to close on it: of <span data-v="tasks.cup.reachAttempts">18</span> deliberate attempts to close the gripper on the object inside the cup, only <span data-v="tasks.cup.reachCaught">11</span>% caught it.</p>
+        <div class="plans">
+          <div class="plan"><p class="label">Plan without a demonstration</p><p>“Pinch the brown object inside the cup without grasping the cup itself”.</p></div>
+          <div class="plan with"><p class="label">Plan with the RoboDB demonstration</p><p>Grip the cup and “tip it sufficiently for the object to fall onto the plate”.</p></div>
+        </div>
+        <p>With a retrieved demonstration, which shows a robot gripping a cup and pouring from it, the agent pours instead. Over all 20 cup runs, pouring succeeded in <span data-v="tasks.cup.pourSuccess">93</span>% of the <span data-v="tasks.cup.pourRuns">14</span> runs that used it, and reaching into the cup in <span data-v="tasks.cup.reachSuccess">50</span>% of the other <span data-v="tasks.cup.reachRuns">6</span>. The success rates are level at <span data-v="tasks.cup.success.none">80</span>% because, without a demonstration, the agent still poured in three layouts, where its notes had pouring as the main plan or as a backup, and reaching in worked once.</p>
+      </div>
+      <figure class="scene">
+        <div class="marked"><img src="assets/img/cases/cup_scene.jpg" width="320" height="240" loading="lazy" alt="The paper cup and the plate at the start, seen from the top camera">
+          <span class="mk o" style="left:50.9%;bottom:39.2%"></span><span class="mk b" style="left:39.7%;bottom:45.4%"></span></div>
+        <figcaption>The scene at the start. Where the gripper closes <span class="mk o inline"></span>without a demonstration and <span class="mk b inline"></span>with the RoboDB demonstration (accurate to about 1 cm).</figcaption>
+      </figure>
+    </div>
+    <figure class="flow">
+      <p class="label">The retrieved demonstration</p>
+      <div class="frames">
+        <div class="marked"><img src="assets/img/cases/cup_demo_a.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: a robot grips a cup"><span class="ring b" style="left:50%;bottom:69%"></span></div>
+        <img src="assets/img/cases/cup_demo_b.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: the cup is tipped over a mug">
+        <img src="assets/img/cases/cup_demo_c.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: the cup is set back upright and released">
+      </div>
+      <figcaption>A robot grips a cup and pours from it; the ring marks where its gripper closes. <span class="credit">Episode 26 of <a href="https://huggingface.co/datasets/BlackWhite123/pour_cup_all" rel="noopener">BlackWhite123/pour_cup_all</a>, a public dataset on Hugging Face, Apache-2.0.</span></figcaption>
+    </figure>
+    <div class="pair" data-group>
+      <figure class="run">
+        <figcaption><b>No demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/cup_none_2.jpg" data-src="assets/video/cup_none_2.mp4" aria-label="Cup run without a demonstration"></video>
+        <p class="run-end">Reaches into the cup to pinch the object.</p>
+      </figure>
+      <figure class="run robodb">
+        <figcaption><b>RoboDB demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/cup_robodb_2.jpg" data-src="assets/video/cup_robodb_2.mp4" aria-label="Cup run with the RoboDB demonstration"></video>
+        <p class="run-end">Never reaches into the cup; it needs three closes to hold the cup and two tips to empty it.</p>
+      </figure>
+      <p class="ctl"><button type="button" class="secondary play-all">Play both</button></p>
+    </div>
+  </article>
+
+  <!-- ............................................... key tag -->
+  <article class="case" id="case-tag">
+    <header class="case-head">
+      <h3>Key tag</h3>
+      <p class="verdict better">The demonstration changes the method: grip at the edge of the pad</p>
+      <p class="task">“<span data-v="tasks.tag.instruction">Move the key tag on the pad onto the plate, without letting it fall onto the table</span>”</p>
+    </header>
+    <div class="case-top">
+      <div class="case-text">
+        <p>A thin tag about 2 cm wide lies flat on a mouse pad that sits on a box, where a pinch from above finds little to close on. Without a demonstration, the gripper closes without getting hold of the flat tag, up to <span data-v="tasks.tag.maxEmptyCloses">seven</span> times in a run.</p>
+        <div class="plans">
+          <div class="plan"><p class="label">Plan without a demonstration</p><p>“Pinch the tag across its narrow dimension” from above.</p></div>
+          <div class="plan with"><p class="label">Plan with the RoboDB demonstration</p><p>“Deliberately create the demonstration's starting condition”: move the tag to the near edge of the pad “until enough of it projects beyond the supporting edge to admit the lower finger”.</p></div>
+        </div>
+        <p>With the retrieved demonstration, the agent plans to bring the tag to the edge of the pad, in <span data-v="tasks.tag.plan.robodb">40</span>% of the cases as the first plan and in the other <span data-v="tasks.tag.planAsFallback.robodb">60</span>% after one direct pinch from above. The agent succeeds in <span data-v="tasks.tag.success.robodb">40</span>% of the layouts, against <span data-v="tasks.tag.success.none">20</span>% without the demonstration.</p>
+        <p class="notice"><b>Two things to know.</b> This plan depends on a general instruction in the prompt: if a direct attempt fails, first bring the object into the state in which the demonstration starts (<a href="#finding-prompt">Takeaway 4</a>). And for the key tag, we chose the RoboDB demonstration among the retrieved episodes.</p>
+      </div>
+      <figure class="scene">
+        <div class="marked"><img src="assets/img/cases/tag_scene.jpg" width="320" height="240" loading="lazy" alt="The key tag on the mouse pad at the start, seen from the top camera">
+          <span class="mk o" style="left:47.5%;bottom:45.4%"></span><span class="mk b" style="left:48.1%;bottom:24.6%"></span></div>
+        <figcaption>The scene at the start. Where the gripper closes <span class="mk o inline"></span>without a demonstration and <span class="mk b inline"></span>with the RoboDB demonstration (accurate to about 1 cm).</figcaption>
+      </figure>
+    </div>
+    <figure class="flow">
+      <p class="label">The retrieved demonstration</p>
+      <div class="frames">
+        <img src="assets/img/cases/tag_demo_ab.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: a card projects over the edge of a box and a gripper approaches">
+        <img src="assets/img/cases/tag_demo_b.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: one finger goes under the card">
+        <div class="marked"><img src="assets/img/cases/tag_demo_c.jpg" width="480" height="360" loading="lazy" alt="Public demonstration: the card is pinched from below and above"><span class="ring b" style="left:73%;bottom:25%"></span></div>
+      </div>
+      <figcaption>A card that already projects over the edge of a box is pinched with one finger under it; the ring marks where the gripper closes. <span class="credit">Episode 3 of <a href="https://huggingface.co/datasets/leafsmomo/so101_card_data_v8" rel="noopener">leafsmomo/so101_card_data_v8</a>, a public dataset on Hugging Face, Apache-2.0.</span></figcaption>
+    </figure>
+    <div class="pair" data-group>
+      <figure class="run">
+        <figcaption><b>No demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/tag_none_2.jpg" data-src="assets/video/tag_none_2.mp4" aria-label="Key-tag run without a demonstration"></video>
+        <p class="run-end">Pinches the flat tag from above; the gripper closes without getting hold of it.</p>
+      </figure>
+      <figure class="run robodb">
+        <figcaption><b>RoboDB demonstration</b></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/tag_robodb_2.jpg" data-src="assets/video/tag_robodb_2.mp4" aria-label="Key-tag run with the RoboDB demonstration"></video>
+        <p class="run-end">The grip that the demonstration shows comes up empty, and the hold comes from a steep close at the edge that tips the tag upright.</p>
+      </figure>
+      <p class="ctl"><button type="button" class="secondary play-all">Play both</button></p>
+    </div>
+  </article>
+
+  <!-- ............................................... card (counterexample) -->
+  <article class="case counter" id="case-card">
+    <header class="case-head">
+      <h3>Counterexample: Card</h3>
+      <p class="verdict same">The agent already plans the optimal way without being shown it</p>
+      <p class="task">“<span data-v="tasks.card.instruction">Move the card on the pad onto the plate, without letting the card fall onto the table</span>”</p>
+    </header>
+    <div class="case-top">
+      <div class="case-text">
+        <p>A fourth task shows when in-context learning does not help, regardless of whether the demonstration comes from the internet or is collected locally. The scene is that of the key tag; unlike the tag, the card is large enough to be slid over the edge of the pad and pinched there.</p>
+        <p>All <span data-v="tasks.card.noteSets">20</span> sets of notes for this task, with or without a demonstration, plan this same way: slide the card until it overhangs an edge of the pad, pinch it there from below and above, and carry it to the plate.</p>
+        <p>Accordingly, the retrieved demonstration does not change the success rate. It is the same with it and without it, at <span data-v="tasks.card.success.robodb">60</span>%, and the differences to the other two context settings, both at <span data-v="tasks.card.success.own">80</span>%, are within the variation between repeated runs. We therefore leave this task out of the headline results.</p>
+      </div>
+      <figure class="scene">
+        <img src="assets/img/cases/card_scene.jpg" width="400" height="300" loading="lazy" alt="The card on the mouse pad at the start, seen from the top camera">
+        <figcaption>The scene at the start: the card lies on the mouse pad, which sits on a box, and the plate is the target.</figcaption>
+      </figure>
+    </div>
+    <div class="pair" data-group>
+      <figure class="run">
+        <figcaption><b>No demonstration</b><span class="rd-tag">Layout 5</span></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/card_none_5.jpg" data-src="assets/video/card_none_5.mp4" aria-label="Card run without a demonstration, layout 5"></video>
+        <p class="run-end">Pushes the card until it overhangs the edge of the pad, and pinches it there.</p>
+      </figure>
+      <figure class="run robodb">
+        <figcaption><b>RoboDB demonstration</b><span class="rd-tag">Layout 3</span></figcaption>
+        <video muted playsinline controls preload="none" poster="assets/poster/card_robodb_3.jpg" data-src="assets/video/card_robodb_3.mp4" aria-label="Card run with the RoboDB demonstration, layout 3"></video>
+        <p class="run-end">The same way. The demonstration is the card episode of the key-tag task.</p>
+      </figure>
+      <p class="ctl"><button type="button" class="secondary play-all">Play both</button></p>
+    </div>
+    <p class="small">The two runs are on different layouts: they show the same plan, not a comparison on one layout.</p>
+  </article>
+</section>
+
+<!-- ======================================================= all runs -->
+<section class="wrap block" id="runs">
+  <div class="prose">
+    <h2>All runs</h2>
+    <p>One run per layout and context setting. Pick a task and a layout to watch its runs side by side, together with the demonstrations that were shown. The clips are not real time: they show only the moments the arm moves, at twice the speed.</p>
+  </div>
+
+  <div class="explorer" id="explorer">
+    <div class="toggle" role="tablist" aria-label="Task">
+      <button type="button" role="tab" data-task="towel" aria-selected="true">Towel</button>
+      <button type="button" role="tab" data-task="cup" aria-selected="false">Cup</button>
+      <button type="button" role="tab" data-task="tag" aria-selected="false">Key tag</button>
+      <button type="button" role="tab" data-task="card" aria-selected="false">Card</button>
+      <button type="button" role="tab" data-task="pen" aria-selected="false">Pen</button>
+    </div>
+
+    <div class="ex-head">
+      <p class="task" id="ex-instruction"></p>
+      <div class="task-notes">
+        <p data-task="towel">A run succeeds if the operator scored the final fold as good. The same retrieved episode is the demonstration on all five layouts.</p>
+        <p data-task="cup">A run succeeds if the object lies on the plate, released, and the cup was never knocked over or dropped. The candidates for the RoboDB demonstration came from one query per way of doing the task.</p>
+        <p data-task="tag">A run succeeds if the tag lies on the plate, released, and never fell onto the table. We chose the RoboDB demonstration among the retrieved episodes.</p>
+        <p data-task="card">Left out of the headline results: the agent's plan is the same with and without a demonstration. On layouts 2 to 5 the RoboDB demonstration is the card episode of the key-tag task; on layout 1 it shows an ordinary pick and place.</p>
+        <p data-task="pen">Left out of the headline results: the agent succeeds on every layout without a demonstration, using <span data-v="tasks.pen.meanCalls">22</span> model calls per run on average, so the task left no room for demonstrations to improve the success rate.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="rtable" id="ex-table"></table>
+    </div>
+    <p class="small" id="ex-table-note"></p>
+
+    <div class="ex-bar">
+      <span class="lab" id="ex-layout-label">Layout</span>
+      <div class="seg" role="group" aria-labelledby="ex-layout-label" id="ex-layouts"></div>
+      <button type="button" class="secondary play-all" id="ex-play">Play all</button>
+      <button type="button" class="secondary" id="ex-restart">Restart</button>
+    </div>
+    <div class="vgrid" id="ex-videos"></div>
+
+    <div id="ex-demos-wrap">
+      <h3 class="sub">Demonstrations shown on this layout</h3>
+      <div class="demos" id="ex-demos"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= limitations -->
+<section class="wrap block" id="limits">
+  <div class="prose">
+    <h2>Limitations</h2>
+    <p>While our work shows that demonstrations from the internet can guide the in-context learning of robot-use agents, several limitations remain for future work.</p>
+  </div>
+  <ul class="limits">
+    <li><b>One robot.</b> All experiments use a single robot arm, the SO-101, and every retrieved demonstration was recorded on the same arm model, although by other people on the internet. Other robots, and the transfer of demonstrations between different robots, remain to be evaluated.</li>
+    <li><b>Few tasks and runs.</b> The evaluation covers a few tasks, with five layouts each and one run per context setting, because real-robot experiments are costly in time and in model calls. More diverse tasks and more runs per setting should follow.</li>
+    <li><b>One demonstration per task.</b> The agent selects a single retrieved demonstration per task. Retrieving several demonstrations is a natural extension, since different demonstrations may fit different phases of a task.</li>
+    <li><b>One model.</b> Frontier models are improving quickly in robotics, and the same evaluation should be repeated as newer models appear.</li>
+  </ul>
+</section>
+
+<!-- ======================================================= citation -->
+<section class="wrap block" id="citation">
+  <h2>Citation</h2>
+  <div class="bib">
+    <button type="button" class="secondary" id="copy-bib">Copy</button>
+<pre class="code" id="bibtex">@misc{jiang2026robodb,
+  title  = {{RoboDB}: Retrieval-Augmented Robot In-Context Learning
+            from Internet Demonstrations},
+  author = {Wenqi Jiang and Qi Wen},
+  year   = {2026},
+  note   = {Technical report. arXiv identifier to be added.}
+}</pre>
+  </div>
+</section>
+
+<!-- ======================================================= credits -->
+<section class="wrap block tight" id="credits">
+  <div class="prose">
+    <h2>Credits</h2>
+    <p>Every retrieved and every irrelevant demonstration is an episode of a public Hugging Face dataset that other people recorded on the same arm model as ours. All of these datasets were marked Apache-2.0 on their Hugging Face pages. The frames shown here are key frames of the original videos, cropped or tiled; one camera view in one strip is covered.</p>
+  </div>
+  <details class="how">
+    <summary><span>Datasets shown on this page</span></summary>
+    <ul id="dataset-list"></ul>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <nav aria-label="More"><a href="https://robodb.app" rel="noopener">robodb.app</a><a href="#abstract">Abstract</a><a href="#findings">Findings</a><a href="#runs">All runs</a><a href="#citation">Citation</a></nav>
+  <p>National University of Singapore · RoboDB</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
