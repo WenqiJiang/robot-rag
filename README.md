@@ -1,6 +1,6 @@
 # RoboDB: Retrieval-Augmented Robot In-Context Learning from Internet Demonstrations
 
-Project page of the paper by Wenqi Jiang and Qi Wen (National University of Singapore, RoboDB):
+Project page of the paper by Wenqi Jiang, Qi Wen and Alex Smith (National University of Singapore, RoboDB):
 <https://wenqijiang.github.io/robot-rag/>
 
 The retrieval service is at <https://robodb.app>.

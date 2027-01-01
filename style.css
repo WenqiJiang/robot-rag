@@ -78,6 +78,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .authors{margin:22px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .authors span+span::before,.affil span+span::before{content:"·";margin:0 .65em;color:var(--faint);font-weight:400}
 .affil{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.authors sup,.affil sup{font-size:.62em;font-weight:500;line-height:0;letter-spacing:0}
+.authors sup{margin-left:.12em;color:var(--muted)}
+.affil sup{margin-right:.15em}
 .buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:24px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line-2);border-radius:var(--pill);background:#fff;color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:transform .15s var(--ease),background .15s,border-color .15s}
 .btn:hover{border-color:var(--ink)}
