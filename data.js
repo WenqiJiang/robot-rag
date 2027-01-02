@@ -12,8 +12,8 @@ window.PAPER = {
 
   /* Fill in when they exist. An empty link shows its button as "coming soon". */
   links: {
-    arxiv: "",
-    github: "",
+    arxiv: "https://arxiv.org/abs/2612.48582",
+    github: "https://github.com/nectaredge/robodb-in-context-learning",
     service: "https://robodb.app"
   },
 
